@@ -568,3 +568,76 @@ html[data-design=modern][data-effects=on] #content [data-dashboard-card].dashboa
 html[data-design=modern][data-effects=off] #content [data-dashboard-card]{transform:none;transition:none}
 @media(prefers-reduced-motion:reduce){html[data-design=modern] #content [data-dashboard-card]{transform:none!important;transition:none!important}}
 html[data-design=modern][data-version="4"] #content .aura-greeting.liquid-surface :is(h1,p,.aura-eyebrow){color:#fff;text-shadow:0 1px 6px #0a082b88}
+
+/* Navigation and everyday tasks */
+html[data-version="4"] :is(.studio-trail,.aura-design,main>header #design-toggle),
+html[data-version="4"] main>header>span,
+html[data-version="4"] main>header #date,
+html[data-version="4"] main>header .session-picker:has(select:disabled),
+html[data-version="4"] main:has(.aura-home) .interaction-toolbar,
+#content .page-title p:empty,#content .sales-workspace-heading:has(#sales-discard[hidden]){display:none!important}
+html[data-version="4"] body main>header,html[data-version="4"] body main .interaction-toolbar{min-height:0;padding:0;margin:4px 0;justify-content:flex-end}
+html[data-version="4"] body main>header .header-session{min-height:0;display:flex;gap:8px;align-items:center;justify-content:flex-end}
+html[data-version="4"] body main #content .aura-greeting{min-height:0;padding:24px;margin-bottom:16px}
+#content .home-buttons{display:flex;gap:10px;flex-wrap:wrap}
+#content .home-buttons button.secondary{background:#211e3d;color:white;border:1px solid #ffffff60}
+#content .more-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}
+#content .more-grid section{display:grid;gap:8px;align-content:start}
+#content .more-grid button{text-align:left;justify-content:start}
+#content .more-grid h2{font-size:18px;margin:0 0 6px}
+#content .material-stock-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,395px),1fr));gap:8px;align-items:start}
+#content .material-stock-grid .material-stock-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;min-height:0;padding:12px 14px;gap:12px}
+#content .material-stock-card>button{margin:0;align-self:start;padding:9px 12px}
+.material-info summary{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;cursor:pointer;min-height:44px}
+.material-info summary::after{content:'⌄';color:var(--muted)}
+.material-info[open] summary::after{transform:rotate(180deg)}
+.material-info summary span{min-width:0;overflow-wrap:anywhere;font-size:14px}
+.material-info small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.material-balance{text-align:right}
+[data-stock-status=empty] .material-balance small{color:#e87881}
+[data-stock-status=low] .material-balance small{color:#dc9940}
+#content .more-materials{display:block;margin:18px auto}
+#content .inventory-metrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+#content .inventory-metrics .inventory-metric{min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px;text-align:center}
+#content .inventory-metrics .inventory-metric strong{font-size:22px}
+#content .inventory-metric small{display:none}
+#content .inventory-tools summary{cursor:pointer;padding:10px 0}
+#content .inventory-controls{padding:14px;margin-bottom:12px}
+#content .inventory-list-heading{margin:14px 0}
+#content .inventory-list-heading p:empty{display:none}
+#content .page-title{margin-bottom:14px}
+#content .sales-compose-section{padding:18px}
+#content .sales-page-actions [hidden]{display:none!important}
+@media(max-width:760px){
+ html[data-version="4"] .aura-header .aura-menu-toggle{display:none!important}
+ html[data-version="4"] body .studio-dock button span{font-size:10px}
+ html[data-version="4"] body main #content .aura-greeting{padding:18px;gap:14px;align-items:start}
+ #content .home-buttons{display:grid;width:100%;grid-template-columns:1fr 1fr}
+ #content .home-buttons button{width:100%;padding:10px 4px}
+ html[data-version="4"] #content .aura-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:14px}
+ html[data-version="4"] #content .aura-metrics .aura-metric{min-height:92px;padding:12px;display:block}
+ html[data-version="4"] #content .aura-metric .aura-metric-icon{display:none}
+ #content .aura-metric strong{font-size:20px;overflow-wrap:anywhere}
+ #content .inventory-metrics .inventory-metric{padding:8px 2px;font-size:12px}
+ #content .inventory-metrics .inventory-metric span{font-size:12px}
+ #content .material-stock-grid .material-stock-card{padding:10px;gap:7px}
+ #content .material-stock-card>button{width:auto;padding:8px}
+ .material-info summary{gap:6px}
+ #content .page-title h1{font-size:24px}
+ #content .page-title .eyeline{display:none}
+ #content .sales-compose-section{padding:14px}
+ #content .sales-workspace{gap:10px}
+}
+#content .inventory-metrics .inventory-metric:first-child{grid-column:auto}
+#content .inventory-control-grid.compact-control-grid{grid-template-columns:1fr}
+html[data-version="4"] #content .aura-greeting .home-buttons button{margin:0;font-size:14px;min-height:44px}
+html[data-version="4"] #content .aura-priorities>button{grid-template-columns:1fr auto;justify-content:space-between}
+#content .inventory-tools .field{margin:8px 0}
+html[data-version="4"] #content .material-info .material-balance strong{white-space:nowrap}
+html[data-version="4"] body main>header .header-session #cloud-status{margin:0;position:static;width:auto}
+html[data-version="4"] body main>header .header-session:has(select:disabled){display:flex;flex-direction:row;justify-content:flex-end}
+@media(max-width:760px){
+ html[data-version="4"] body main #content .page-title{gap:10px}
+ html[data-version="4"] body main #content .page-title .report-actions{margin:0}
+ html[data-version="4"] #content .inventory-metric{grid-column:auto}
+}
