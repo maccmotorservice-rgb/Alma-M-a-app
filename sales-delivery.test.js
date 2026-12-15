@@ -79,3 +79,13 @@ test('backups preserve old notes and reject corrupt delivery receipts',()=>{
  }
  const old=insertSalesNote(state(),note({deliverFromStock:false}));assert.deepEqual(validateBackup(JSON.parse(JSON.stringify(old)),catalog),old);
 });
+
+test('la revisión agrupa por perfume y tamaño e indica solo los frascos faltantes',async()=>{
+ const {deliveryPlan,shortageMessage}=await import('./sales.js');
+ const candidate=note({items:[line(),line(),line(first,50,1)]});
+ const state={ready:{[first.id+'-100']:1,[first.id+'-50']:1}};
+ const plan=deliveryPlan(state,candidate,catalog);
+ assert.deepEqual(plan.map(row=>[row.size,row.qty,row.missing]),[[100,4,3],[50,1,0]]);
+ assert.equal(shortageMessage(plan[0]),'Prepare este perfume: '+first.name+' · 100 ml × 3');
+ assert.throws(()=>insertSalesNote({...initialState(catalog),...state},candidate,options),/Prepare este perfume: .*100 ml × 3/);
+});

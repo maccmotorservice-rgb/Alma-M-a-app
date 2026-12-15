@@ -13,7 +13,7 @@ test('production PDF snapshot preserves category order, both sizes and accurate 
  assert.deepEqual(batch,original,'export must not change production or inventory');
  assert.deepEqual(data.groups.map(group=>group.category),['Dama','Caballero','Unisex']);
  assert.deepEqual(data.groups.map(group=>group.items.map(item=>[item.size,item.qty,item.completed,item.pending])),[[[50,2,2,0]],[[100,1,0,1]],[[100,3,1,2]]]);
- assert.deepEqual(data.totals,{qty:6,completed:3,pending:3,volumeMl:500,essenceMl:150,fixativeMl:10,alcoholMl:340});
+ assert.deepEqual(data.totals,{qty:6,completed:3,pending:3,volumeMl:500,essenceMl:150,fixativeMl:7.6,alcoholMl:342.4});
  assert.equal(data.status,'En producción');assert.equal(data.purpose,'Pedido · Cliente de prueba');assert.equal(data.createdBy,'Ximena');
  assert.match(data.dateLabel,/19.*octubre.*2026/,'printed date follows Guatemala rather than UTC');
  data.groups[0].items[0].name='Changed print copy';assert.equal(batch.items[1].name,'Perfume de dama');

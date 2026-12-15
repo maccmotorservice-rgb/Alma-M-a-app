@@ -1,11 +1,11 @@
 import {initDashboardMotion} from './dashboard-motion.js?v=96';
-import {initFriendlyFilters} from './friendly-filters.js?v=98';
+import {initFriendlyFilters} from './friendly-filters.js?v=100';
 import {printSupplyItems,applyPrintStock} from './print-stock.js?v=96';
 import {catalogForState,registerMaterial,discontinueMaterial,essenceDirectory,catalogPriceGroups,catalogPriceTargets,setCatalogPrices} from './material-registry.js?v=96';
 import {auraOverviewHtml,initAuraNavigation,workspaceAreaHtml} from './aura.js?v=96';
-import {createQuotationComparator} from './quotation-comparator-panel.js?v=96';
+import {createQuotationComparator} from './quotation-comparator-panel.js?v=100';
 import {materialsQuoteEssences} from './materials-pdf.js?v=96';
-import {productionPurposeLabel} from './inventory.js?v=96';
+import {productionPurposeLabel} from './inventory.js?v=100';
 import {cloneData} from './clone-data.js?v=96';
 import {createStripLibrarySync} from './strip-library-sync.js?v=96';
 import {mountPdfActions} from './pdf-share.js?v=96';
@@ -18,11 +18,11 @@ import {hasAppAccess,defaultCloudConfig,clearBusinessCache} from './access.js?v=
 import {annualSalesCards,salesReportHtml} from './sales-reports.js?v=96';
 import {cancellationFields,mountCancellationFields,readCancellationFields} from './cancellation.js?v=96';
 import {catalogCategories,catalogCategoryMatches,filterCatalog,perfumeMatches} from './catalog-tools.js?v=96';
-import {activeSalesNoteForBatch,salesAccounts,salesMoney} from './sales.js?v=96';
-import {createSalesPanel} from './sales-panel.js?v=96';
+import {activeSalesNoteForBatch,salesAccounts,salesMoney} from './sales.js?v=100';
+import {createSalesPanel} from './sales-panel.js?v=100';
 import {CloudInventory} from './cloud.js?v=96';
 import {createDictationPanel} from './dictation.js?v=96';
-import {initialState,applyMovement,recipeFor,registerCustomer,productionPreview,confirmProduction,completedQuantity,batchProgress,completeBatchItem,completeBatchWithExtras,cancelBatch,readyBatch,setBottleStocks,readyMovement,validateBackup,attributeSessionChanges,extraBottles,bottleStock,isMaterialLow,removeReadyStock} from './inventory.js?v=96';
+import {initialState,applyMovement,recipeFor,registerCustomer,productionPreview,confirmProduction,completedQuantity,batchProgress,completeBatchItem,completeBatchWithExtras,cancelBatch,readyBatch,setBottleStocks,readyMovement,validateBackup,attributeSessionChanges,extraBottles,bottleStock,isMaterialLow,removeReadyStock} from './inventory.js?v=100';
 import {localStore,sessionStore} from './browser-storage.js?v=96';
 
 // Export startup so the small loader can report load failures without leaving
@@ -396,7 +396,7 @@ async function prepareProductionPdf(batch,{draft=false}={}){
  const active=()=>token===productionPdfEpoch&&hasAppAccess(cloud)&&dialog.open&&output.isConnected&&dialog.contains(output);
  output.innerHTML='<button type="button" class="secondary" disabled>Preparando PDF…</button>';
  try{
-  const {createProductionPdf}=await import('./production-pdf.js?v=96'),result=await createProductionPdf(snapshot,{draft});
+  const {createProductionPdf}=await import('./production-pdf.js?v=100'),result=await createProductionPdf(snapshot,{draft});
   if(!active())return;
   output.replaceChildren();productionPdfHandle=mountPdfActions(output,{blob:result.blob,filename:result.filename,title:draft?'Lista de producción · Borrador':'Lista de producción '+batchNumber(snapshot)});
  }catch(error){if(active()){output.innerHTML=`<p role="alert">No se pudo preparar el PDF: ${esc(error.message)}</p><button type="button" class="secondary" id="production-pdf-retry">Reintentar PDF</button>`;$('#production-pdf-retry').onclick=()=>prepareProductionPdf(snapshot,{draft});}}

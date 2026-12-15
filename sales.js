@@ -88,6 +88,19 @@ function deliveryQuantities(note){
  }
  return [...quantities.values()];
 }
+export function deliveryPlan(state,note,catalog){
+ if(!note.deliverFromStock||note.stockDelivery)return [];
+ return deliveryQuantities(note).map(item=>{
+  const product=catalog.find(p=>p.id===item.productId);
+  if(!product)throw Error('No se encontró un perfume de la entrega en el catálogo.');
+  const available=state.ready?.[item.productId+'-'+item.size]??0;
+  if(!Number.isSafeInteger(available)||available<0)throw Error('Stock inválido.');
+  return {...item,name:product.name,available,missing:Math.max(0,item.qty-available)};
+ });
+}
+export function shortageMessage(row){
+ return 'Prepare este perfume: '+row.name+' · '+row.size+' ml × '+row.missing;
+}
 function applySalesDelivery(state,candidate,{actor,catalog,at,original}){
  // Requests are temporary. Only an actual atomic stock update creates the receipt.
  const {deliverFromStock,stockDelivery,...note}=candidate;
@@ -99,11 +112,8 @@ function applySalesDelivery(state,candidate,{actor,catalog,at,original}){
  if(!deliverFromStock)return {state,note};
  salesActor(actor);if(!Number.isFinite(Date.parse(at)))throw Error('Fecha de entrega inválida.');
  const items=deliveryQuantities(note);if(!items.length)throw Error('Agrega al menos un perfume del catálogo de 50 o 100 ml para registrar la entrega.');
- for(const item of items){
-  const product=catalog.find(p=>p.id===item.productId),available=state.ready?.[item.productId+'-'+item.size]??0;
-  if(!product)throw Error('No se encontró un perfume de la entrega en el catálogo.');
-  if(!Number.isSafeInteger(available)||available<item.qty)throw Error(`Stock insuficiente: ${product.name} de ${item.size} ml. Disponibles: ${available}; entrega: ${item.qty}. No se guardó la nota ni se descontaron unidades.`);
- }
+ const shortages=deliveryPlan(state,{...note,deliverFromStock},catalog).filter(row=>row.missing);
+ if(shortages.length)throw Error('Stock insuficiente. '+shortages.map(shortageMessage).join(' · '));
  const ready={...state.ready},movements=[];
  for(const item of items){
   ready[item.productId+'-'+item.size]-=item.qty;
