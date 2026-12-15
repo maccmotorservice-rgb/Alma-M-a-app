@@ -1,4 +1,4 @@
-import {analyzeQuotationAgainstRequest,compareRequestedQuotation,quotationBriefSummary,requestedQuoteRowsFromLines,quoteDocumentMetadata,matchQuoteProduct,quoteRowsFromLines,quoteStatuses} from './quotation-comparator.js?v=96';
+import {analyzeQuotationAgainstRequest,compareRequestedQuotation,quotationBriefSummary,requestedQuoteRowsFromLines,quoteDocumentMetadata,matchQuoteProduct,quoteRowsFromLines,quoteStatuses} from './quotation-comparator.js?v=100';
 import {createQuotationReader} from './quotation-reader.js?v=96';
 import {mountPdfActions} from './pdf-share.js?v=96';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

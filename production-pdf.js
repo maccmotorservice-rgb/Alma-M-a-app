@@ -1,4 +1,4 @@
-import {completedQuantity,recipeFor,productionPurposeLabel} from './inventory.js?v=96';
+import {completedQuantity,recipeFor,productionPurposeLabel} from './inventory.js?v=100';
 
 const GROUPS=['Dama','Caballero','Unisex'];
 const ZONE='America/Guatemala';
@@ -16,6 +16,7 @@ export function productionPdfData(batch,{draft=false}={}){
   return {name:clean(item.name),reference:clean(item.displayReference??item.reference),line:clean(item.line),category:clean(item.category)||'Sin categoría',size:item.size,qty:item.qty,completed,pending:item.qty-completed};
  });
  const totals=rows.reduce((sum,row)=>{const formula=recipeFor(row.size);return {qty:sum.qty+row.qty,completed:sum.completed+row.completed,pending:sum.pending+row.pending,volumeMl:sum.volumeMl+row.qty*row.size,essenceMl:sum.essenceMl+row.qty*formula.essence,fixativeMl:sum.fixativeMl+row.qty*formula.fixative,alcoholMl:sum.alcoholMl+row.qty*formula.alcohol};},{qty:0,completed:0,pending:0,volumeMl:0,essenceMl:0,fixativeMl:0,alcoholMl:0});
+ for(const key of ['fixativeMl','alcoholMl'])totals[key]=batch.totals?.[key]??Number(totals[key].toFixed(1));
  const cancelled=batch.status==='cancelled';
  const categories=[...GROUPS,...new Set(rows.map(row=>row.category).filter(category=>!GROUPS.includes(category)))];
  const data={

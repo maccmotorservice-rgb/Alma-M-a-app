@@ -11,6 +11,27 @@ export function friendlyFilterLabel(group,buttons){
 }
 export function initFriendlyFilters(){
  const document=globalThis.document;if(!document)return;
+ const searchSelector='input[type="search"],input[placeholder^="Buscar"],input[aria-label^="Buscar"]';
+ // Capture before any panel replaces its list or the entire content area.
+ const searches=new WeakMap();
+ function rememberSearch(event){
+  const input=event.target;
+  if(input!==document.activeElement||!input.matches(searchSelector))return;
+  searches.set(event,{input,start:input.selectionStart,end:input.selectionEnd,direction:input.selectionDirection,scroll:input.scrollLeft});
+ }
+ function restoreSearch(event){
+  const saved=searches.get(event);
+  if(!saved)return;
+  const {input,start,end,direction,scroll}=saved;
+  const current=input.isConnected?input:input.id?document.getElementById(input.id):null;
+  if(!current||current.value!==input.value)return;
+  if(document.activeElement!==current&&document.activeElement!==document.body)return;
+  if(document.activeElement!==current)current.focus({preventScroll:true});
+  if(start!==null&&end!==null)current.setSelectionRange(start,end,direction);
+  current.scrollLeft=scroll;
+ }
+ document.addEventListener('input',rememberSearch,true);
+ document.defaultView.addEventListener('input',restoreSearch);
  const records=new WeakMap();let sequence=0,scheduled=false;
  function focusAfter(key){requestAnimationFrame(()=>{const select=[...document.querySelectorAll('select[data-friendly-key]')].find(el=>el.dataset.friendlyKey===key);select?.focus({preventScroll:true});});}
  function enhanceGroup(group){
@@ -41,10 +62,10 @@ export function initFriendlyFilters(){
   const controls=document.querySelector('#content>.inventory-controls'),metrics=document.querySelector('#content>.inventory-metrics');if(controls&&metrics&&(metrics.compareDocumentPosition(controls)&4))metrics.before(controls);
   for(const region of document.querySelectorAll('#content,dialog')){
    region.querySelectorAll('.group-tabs,.catalog-filters').forEach(enhanceGroup);
-   region.querySelectorAll('input[type="search"],input[placeholder^="Buscar"],input[aria-label^="Buscar"]').forEach(enhanceSearch);
+   region.querySelectorAll(searchSelector).forEach(enhanceSearch);
   }
  }
  const observer=new MutationObserver(()=>{if(scheduled)return;scheduled=true;queueMicrotask(scan);});observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-pressed','disabled']});
  document.addEventListener('alma:render',scan);scan();
- return {refresh:scan,dispose(){observer.disconnect();document.removeEventListener('alma:render',scan);}};
+ return {refresh:scan,dispose(){observer.disconnect();document.removeEventListener('input',rememberSearch,true);document.defaultView.removeEventListener('input',restoreSearch);document.removeEventListener('alma:render',scan);}};
 }
