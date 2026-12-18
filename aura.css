@@ -641,3 +641,12 @@ html[data-version="4"] body main>header .header-session:has(select:disabled){dis
  html[data-version="4"] body main #content .page-title .report-actions{margin:0}
  html[data-version="4"] #content .inventory-metric{grid-column:auto}
 }
+
+html[data-design=modern][data-version="4"] .legacy-summary{display:none}
+.bottle-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px;margin:14px 0;overflow-wrap:anywhere}
+.bottle-summary h2,.bottle-summary ol,.bottle-summary p{margin:6px 0}
+.bottle-summary span{display:inline-block;margin-right:14px}
+.bottle-summary ol{padding-left:22px;line-height:1.6}
+.bottle-summary b{white-space:nowrap}
+.material-info summary .bottle-levels{display:flex;align-items:center;flex-wrap:wrap;gap:3px;margin-top:4px;font-size:11px;font-weight:600}
+.bottle-levels svg{display:block;flex:none;filter:drop-shadow(0 0 .7px white)}

@@ -1,3 +1,4 @@
+import {isCatalogPerfume} from './catalog-format.js?v=102';
 import {cloneData,randomId} from './clone-data.js?v=96';
 const norm=value=>String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
 const validPrice=value=>typeof value==='number'&&Number.isFinite(value)&&value>=0&&value<=1000000&&Math.abs(value*100-Math.round(value*100))<.000001;
@@ -21,7 +22,15 @@ export function materialRegistry(state={},baseCatalog=[]){
 }
 export function catalogForState(baseCatalog,state={}){
  const registry=materialRegistry(state,baseCatalog),retired=new Set(registry.discontinued);
- return [...baseCatalog.filter(p=>!p.custom),...registry.products].map(p=>({...p,...registry.prices[p.id],...(retired.has('ess-'+p.id)?{discontinued:true}:{})}));
+ return [...baseCatalog.filter(p=>!p.custom),...registry.products].map(p=>{
+  const saved=registry.prices[p.id]??(p.custom?p:null);
+  const product={...p,...registry.prices[p.id],...(retired.has('ess-'+p.id)?{discontinued:true}:{})};
+  // Base prices are already updated. Use the original effective 100 ml price
+  // for legacy entries only. New manual edits always take precedence.
+  if(!saved||saved.priceTable===1||product.discontinued||!isCatalogPerfume(product))return product;
+  const [price50,price100]=saved.price100>700?[499,759]:p.line==='Nicho'?[459,699]:[429,649];
+  return {...product,price50,price100};
+ });
 }
 export function registerMaterial(state,input,catalog){
  catalog=catalogForState(catalog,state);
@@ -36,7 +45,7 @@ export function registerMaterial(state,input,catalog){
   const price50=input.price50===''||input.price50===undefined?0:Number(input.price50),price100=input.price100===''||input.price100===undefined?0:Number(input.price100);
   if(![price50,price100].every(n=>Number.isFinite(n)&&n>=0))throw Error('Los precios deben ser cero o mayores.');
   const used=new Set(catalog.map(p=>p.id));id=Array.from({length:800},(_,i)=>String(i+200)).find(id=>!used.has(id));if(!id)throw Error('Se alcanzó el límite de esencias personalizadas.');
-  const p={id,name,reference,brand,category:input.category,line:input.line,price50,price100,custom:true,family:'Sin clasificar',description:'',notes:{top:[],heart:[],base:[]},guideReference:brand+' / '+reference,displayReference:reference+' — '+brand+' · '+input.category};
+  const p={id,name,reference,brand,category:input.category,line:input.line,price50,price100,priceTable:1,custom:true,family:'Sin clasificar',description:'',notes:{top:[],heart:[],base:[]},guideReference:brand+' / '+reference,displayReference:reference+' — '+brand+' · '+input.category};
   next.customProducts=[...(next.customProducts??[]),p];id='ess-'+id;
  }else{id='raw-'+randomId();next.customBaseMaterials=[...(next.customBaseMaterials??[]),{id,name,kind}];}
  next.materials.push({id,name,kind,stock,min:kind==='Esencia'?30:0});
@@ -68,6 +77,6 @@ export function setCatalogPrices(state,{scope,id,price50,price100,expected},cata
  if(!targets.length)throw Error('Selecciona perfumes activos para cambiar sus precios.');
  if(expected&&JSON.stringify(targets.map(p=>({id:p.id,price50:p.price50,price100:p.price100})))!==JSON.stringify(expected))throw Error('El catálogo cambió en otra sesión. Revisa los perfumes y vuelve a confirmar.');
  const next=cloneData(state);next.catalogPriceOverrides={...(next.catalogPriceOverrides??{})};
- for(const p of targets)next.catalogPriceOverrides[p.id]={...prices};
+ for(const p of targets)next.catalogPriceOverrides[p.id]={...prices,priceTable:1};
  return next;
 }

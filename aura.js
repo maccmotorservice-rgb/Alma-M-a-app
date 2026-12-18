@@ -1,4 +1,4 @@
-import {salesAccounts} from './sales.js?v=100';
+import {salesAccounts,salesNoteStatus} from './sales.js?v=100';
 import {isMaterialLow,batchProgress} from './inventory.js?v=100';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cash=cents=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN',maximumFractionDigits:2}).format(cents/100);
@@ -39,12 +39,42 @@ function moreHtml(){
  </div>`;
 }
 export function workspaceAreaHtml(id){if(id==='more')return moreHtml();const area=workspaceAreas.find(area=>area.id===id);if(!area)return '';return `<div class="page-title"><div><div class="eyeline">ALMA MÍA · TU ESPACIO</div><h1>${esc(area.name)}</h1></div></div><div class="workspace-area-grid">${area.items.map(([route,label,description],index)=>`<button type="button" class="card workspace-area-action" data-view="${route}"><span class="workspace-area-icon workspace-area-color-${index%3}">${liquidIcon(route)}</span><strong>${esc(label)}</strong><small>${esc(description)}</small><span class="workspace-area-next" aria-hidden="true">↗</span></button>`).join('')}</div>`;}
+export function bimonthlySales(notes,today){
+ const year=Number(today.slice(0,4)),first=Math.floor((Number(today.slice(5,7))-1)/2)*2;
+ const start=new Date(Date.UTC(year,first,1)).toISOString().slice(0,10);
+ const end=new Date(Date.UTC(year,first+2,0)).toISOString().slice(0,10);
+ const sizes={50:0,100:0},ranking=new Map();
+ let total=0;
+ for(const note of notes??[]){
+  if(salesNoteStatus(note)!=='active'||note.paymentType==='gift'||!note.date||note.date<start||note.date>today)continue;
+  for(const item of note.items??[]){
+   const {size,qty,name}=item;
+   if(!size||qty<=0||item.category==='Material promocional')continue;
+   total+=qty;sizes[size]=(sizes[size]??0)+qty;
+   const id=JSON.stringify([item.productId||name.trim().toLowerCase(),size]);
+   const row=ranking.get(id)??{name,size,qty:0};
+   row.qty+=qty;ranking.set(id,row);
+  }
+ }
+ const best=[...ranking.values()].sort((a,b)=>b.qty-a.qty||a.name.localeCompare(b.name,'es')||a.size-b.size).slice(0,3);
+ return {start,end,total,sizes,best};
+}
+function bottleSummary({start,end,total,sizes,best}){
+ const date=value=>value.split('-').reverse().join('/');
+ return `<section class="card bottle-summary">
+  <div><small>Bimestre · ${date(start)} – ${date(end)}</small>
+  <h2>${total} envases vendidos</h2>
+  ${Object.entries(sizes).map(([size,qty])=>`<span>${size} ml · <strong>${qty}</strong></span>`).join('')}</div>
+  <div><strong>Más vendidos por unidades</strong>
+  ${best.length?`<ol>${best.map(row=>`<li>${esc(row.name)} · ${row.size} ml <b>× ${row.qty}</b></li>`).join('')}</ol>`:'<p>Aún no hay ventas en este bimestre.</p>'}</div>
+ </section>`;
+}
 export function auraOverviewData(state,catalog,{now=new Date()}={}){
  const parts=Object.fromEntries(new Intl.DateTimeFormat('en',{timeZone:'America/Guatemala',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now).filter(p=>p.type!=='literal').map(p=>[p.type,p.value])),today=parts.year+'-'+parts.month+'-'+parts.day,end=Date.parse(today+'T12:00:00Z'),month=today.slice(0,7),weeks=Array(8).fill(0);
  let todayCents=0,monthCents=0;
  for(const note of state.salesNotes??[]){if(note.status==='cancelled'||note.paymentType==='gift')continue;const date=Date.parse(note.date+'T12:00:00Z');if(!Number.isFinite(date)||date>end)continue;const cents=note.totals?.totalCents??0;if(note.date===today)todayCents+=cents;if(note.date.startsWith(month))monthCents+=cents;const age=Math.floor((end-date)/86400000);if(age>=0&&age<56)weeks[7-Math.floor(age/7)]+=cents;}
  const activeIds=new Set(catalog.filter(p=>!p.discontinued).map(p=>p.id)),materials=state.materials.filter(m=>!m.discontinued&&(m.kind!=='Esencia'||activeIds.has(m.id.slice(4)))),essences=materials.filter(m=>m.kind==='Esencia'),missing=essences.filter(m=>m.stock===0).length,low=essences.filter(isMaterialLow).length,batches=(state.batches??[]).filter(b=>b.status!=='cancelled'),pending=batches.reduce((n,b)=>n+batchProgress(b).pending,0),ready=Object.entries(state.ready).filter(([key])=>activeIds.has(key.split('-')[0])).reduce((n,[,qty])=>n+qty,0);
- return {todayCents,monthCents,weeks,ready,pending,missing,low,replenish:materials.filter(m=>m.stock===0||isMaterialLow(m)).length,batches};
+ return {today,todayCents,monthCents,weeks,ready,pending,missing,low,replenish:materials.filter(m=>m.stock===0||isMaterialLow(m)).length,batches};
 }
 export function auraOverviewHtml(state,catalog,actor){
  const data=auraOverviewData(state,catalog),max=Math.max(10000,...data.weeks),points=data.weeks.map((value,i)=>[45+i*79,180-value/max*145]),path=points.map(([x,y],i)=>(i?'L':'M')+x+','+y).join(' '),chart=`<svg viewBox="0 0 640 220" role="img" aria-label="Ventas registradas en las últimas ocho semanas: ${data.weeks.map(cash).join(', ')}"><defs><linearGradient id="aura-chart-fill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#76e0e1" stop-opacity=".2"/><stop offset="1" stop-color="#76e0e1" stop-opacity="0"/></linearGradient></defs>${[0,1,2,3].map(i=>`<line x1="45" y1="${35+i*48}" x2="610" y2="${35+i*48}" stroke="#e8edf6"/><text x="0" y="${39+i*48}" font-size="10" fill="#64748b">${cash(Math.round(max*(1-i/3)))}</text>`).join('')}<path d="${path} L598,182 L45,182 Z" fill="url(#aura-chart-fill)"/><path d="${path}" fill="none" stroke="#62e6d6" stroke-width="2.5"/>${points.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="3.2" fill="white" stroke="#62e6d6" stroke-width="2"><title>Semana ${i+1}: ${cash(data.weeks[i])}</title></circle><text x="${x}" y="208" text-anchor="middle" font-size="10" fill="#64748b">Sem ${i+1}</text>`).join('')}</svg>`;
@@ -55,12 +85,14 @@ export function auraOverviewHtml(state,catalog,actor){
   ['batches','Frascos por preparar',data.pending],
   ['sales','Por cobrar',cash(balance)]
  ];
- return `<section class="aura-home aura-only">
+ const summary=bottleSummary(bimonthlySales(state.salesNotes,data.today));
+ return `<div class="legacy-summary"><button class="secondary" data-download-catalog>Descargar catálogo</button>${summary}</div><section class="aura-home aura-only">
  <div class="aura-greeting liquid-surface">
   <h1>Hola, ${esc(actor||'bienvenido')}</h1>
-  <div class="home-buttons"><button class="primary" data-view="sales-new">+ Nueva venta</button><button class="secondary" data-action="produce">+ Nuevo lote</button></div>
+  <div class="home-buttons"><button class="primary" data-view="sales-new">+ Nueva venta</button><button class="secondary" data-action="produce">+ Nuevo lote</button><button class="secondary" id="download-catalog" style="grid-column:1/-1">Descargar catálogo</button></div>
  </div>
  <div class="aura-metrics" id="liquid-summary">${metrics.map(([view,label,value],i)=>`<button class="aura-metric" data-view="${view}"><span class="aura-metric-icon color-${i}">${liquidIcon(view)}</span><span>${label}<strong>${value}</strong></span></button>`).join('')}</div>
+ ${summary}
  <div class="aura-insights">
  <section class="card aura-priorities"><h2>Inventario</h2>
  ${[['materials','Materias primas',data.missing+' esencias agotadas'],['material-report','Qué comprar',data.replenish+' insumos por reponer'],['print-stock','Tiras y etiquetas','Revisar existencias']].map(([route,name,info])=>`<button data-view="${route}"><span><strong>${name}</strong><small>${info}</small></span><span aria-hidden="true">›</span></button>`).join('')}

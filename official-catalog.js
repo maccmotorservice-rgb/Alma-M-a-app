@@ -1,3 +1,4 @@
+import {isCatalogPerfume} from './catalog-format.js?v=102';
 // Based on Catalogo_Alma_Mia_2026_LISTA_OFICIAL.pdf supplied by the owner.
 // Product IDs remain stable internally; numbers printed in the catalog are sequential.
 const sections=[['Caballero','Diseñador'],['Caballero','Nicho'],['Dama','Diseñador'],['Dama','Nicho'],['Unisex','Diseñador'],['Unisex','Nicho']];
@@ -14,7 +15,7 @@ function wrap(text,width,size,bold,measure){
 export function catalogPrintPages(catalog,{measure=(text,size)=>text.length*size*.59}={}){
  const pages=[];let number=0;
  for(const [category,line] of sections){
-  const products=catalog.filter(p=>!p.discontinued&&p.category===category&&p.line===line).sort((a,b)=>a.brand.localeCompare(b.brand,'es')||Number(a.id)-Number(b.id));
+  const products=catalog.filter(p=>!p.discontinued&&isCatalogPerfume(p)&&p.category===category&&p.line===line).sort((a,b)=>a.brand.localeCompare(b.brand,'es')||Number(a.id)-Number(b.id));
   const groupPages=[];let page=null,y=382,lastBrand='';
   for(const product of products){
    const nameLines=wrap(product.name,574,19,true,measure),referenceLines=wrap('Inspirado en '+product.reference,574,13,false,measure),height=Math.max(84,39+nameLines.length*23+referenceLines.length*17);
